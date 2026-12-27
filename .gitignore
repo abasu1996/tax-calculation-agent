@@ -1,0 +1,9 @@
+.env
+my_tax_agent/
+.venv/
+__pycache__/
+frontend/node_modules/
+frontend/dist/
+*.log
+
+data/

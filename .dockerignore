@@ -1,0 +1,13 @@
+.env
+.git
+.gitignore
+__pycache__/
+*.pyc
+my_tax_agent/
+.venv/
+data/
+tests/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log

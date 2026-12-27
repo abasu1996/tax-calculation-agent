@@ -1,0 +1,14 @@
+# A Kyma cluster administrator applies this once in the existing bbxkyma namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tax-calculation-agent-deployer
+  namespace: bbxkyma
+subjects:
+  - kind: User
+    name: anim@brainbox.consulting
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: edit
+  apiGroup: rbac.authorization.k8s.io

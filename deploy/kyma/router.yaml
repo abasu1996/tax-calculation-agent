@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tax-agent-router-config
+data:
+  xs-app.json: |-
+    {
+      "welcomeFile": "/index.html",
+      "authenticationMethod": "route",
+      "sessionTimeout": 30,
+      "routes": [
+        {
+          "source": "^/(.*)$",
+          "target": "/$1",
+          "destination": "tax-agent-backend",
+          "authenticationType": "xsuaa",
+          "scope": ["$XSAPPNAME.Admin"],
+          "csrfProtection": false
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tax-calculation-agent-router
+  labels:
+    istio-injection: enabled
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tax-calculation-agent-router
+  template:
+    metadata:
+      labels:
+        app: tax-calculation-agent-router
+        istio-injection: enabled
+        sidecar.istio.io/inject: "true"
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: approuter
+          image: sapse/approuter:19.0.0
+          ports:
+            - name: http
+              containerPort: 5000
+          env:
+            - name: PORT
+              value: "5000"
+            - name: destinations
+              value: '[{"name":"tax-agent-backend","url":"http://tax-calculation-agent:8000","forwardAuthToken":false}]'
+          volumeMounts:
+            - name: router-config
+              mountPath: /app/xs-app.json
+              subPath: xs-app.json
+              readOnly: true
+            - name: xsuaa-binding
+              mountPath: /etc/secrets/sapcp/xsuaa/tax-agent-xsuaa
+              readOnly: true
+          startupProbe:
+            tcpSocket:
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: router-config
+          configMap:
+            name: tax-agent-router-config
+        - name: xsuaa-binding
+          secret:
+            secretName: tax-agent-xsuaa-binding
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tax-calculation-agent-router
+spec:
+  type: ClusterIP
+  selector:
+    app: tax-calculation-agent-router
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http
+---
+apiVersion: gateway.kyma-project.io/v2
+kind: APIRule
+metadata:
+  name: tax-calculation-agent
+spec:
+  gateway: kyma-system/kyma-gateway
+  hosts:
+    - tax-calculation-agent
+  service:
+    name: tax-calculation-agent-router
+    port: 5000
+  timeout: 210
+  rules:
+    - path: /*
+      methods: [GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS]
+      noAuth: true
