@@ -34,7 +34,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: api
-          image: docker.io/megamind0079/tax-calculation-agent:20261227
+          image: docker.io/megamind0079/tax-calculation-agent:20261228-023604
           imagePullPolicy: Always
           ports:
             - name: http
