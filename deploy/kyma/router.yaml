@@ -49,7 +49,7 @@ spec:
             - name: PORT
               value: "5000"
             - name: destinations
-              value: '[{"name":"tax-agent-backend","url":"http://tax-calculation-agent:8000","forwardAuthToken":false}]'
+              value: '[{"name":"tax-agent-backend","url":"http://tax-calculation-agent:8000","forwardAuthToken":false,"timeout":200000}]'
           volumeMounts:
             - name: router-config
               mountPath: /app/xs-app.json

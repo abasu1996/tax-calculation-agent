@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { readApiResponse } from './apiResponse';
 const agentLabels = {
   calculation: "Calculation assistant",
   rules: "Tax rules assistant",
@@ -226,13 +227,7 @@ export default function Chat() {
         }),
         signal: AbortSignal.timeout(210000),
       });
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(
-          typeof data.detail === "string"
-            ? data.detail
-            : "The message could not be processed. Please try again.",
-        );
+      const data = await readApiResponse(response, 'The message could not be processed');
       setMessages([
         ...history,
         {

@@ -1,8 +1,10 @@
 # SAP BTP Kyma deployment
 
-The image is `docker.io/megamind0079/tax-calculation-agent:20261228-023604` (Linux amd64) in a public Docker Hub repository. The public URL is `https://tax-calculation-agent.c-2c589ef.kyma.ondemand.com/`. A Kyma APIRule sends traffic only to SAP Application Router; its XSUAA route requires the `brainbox-tax-calculation-agent.Admin` scope. The Python API is a ClusterIP service with an ingress NetworkPolicy allowing only the router Pod in the same namespace.
+The image is `docker.io/megamind0079/tax-calculation-agent:20261228-065525` (Linux amd64) in a public Docker Hub repository. The public URL is `https://tax-calculation-agent.c-2c589ef.kyma.ondemand.com/`. A Kyma APIRule sends traffic only to SAP Application Router; its XSUAA route requires the `brainbox-tax-calculation-agent.Admin` scope. The Python API is a ClusterIP service with an ingress NetworkPolicy allowing only the router Pod in the same namespace.
 
 The APIRule uses `noAuth` because SAP Application Router performs the browser login and scope check. Keep the router and backend in the same namespace. The backend is deliberately limited to one replica because it uses SQLite on a single persistent volume. The volume holds both the library database and its encryption key.
+
+Workflow requests can take longer than the Application Router destination's default timeout. The backend allows 180 seconds, the router destination in `router.yaml` allows 200,000 milliseconds, and the APIRule allows 210 seconds. Keep these limits in ascending order when changing them.
 
 ## Prerequisites
 

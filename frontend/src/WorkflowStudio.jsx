@@ -6,6 +6,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import './workflow.css';
 import { FormattedResponse } from './Chat';
+import { readApiResponse } from './apiResponse';
 
 const BLOCKS = [
   {kind:'trigger', category:'FLOW', name:'Chat trigger', icon:'↗', color:'#5CE1D0', description:'Starts when a user sends a request.'},
@@ -26,12 +27,7 @@ function saveCanvasPreference(key,value) {
 
 async function api(url, options={}) {
   const response = await fetch(url, {...options, headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(210000)});
-  const data = await response.json();
-  if (!response.ok) {
-    const detail = typeof data.detail === 'string' ? data.detail : data.detail?.map(item=>item.msg).join(' ') || 'Request failed.';
-    throw new Error(detail);
-  }
-  return data;
+  return readApiResponse(response);
 }
 
 function palette(kind) {return BLOCKS.find(block=>block.kind===kind);}
